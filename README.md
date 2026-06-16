@@ -4,28 +4,34 @@ A computer-vision automation bot for Old School RuneScape's **Motherlode Mine**.
 
 It ships with **two interchangeable detection backends**: classic **HSV colour detection** and a trained **YOLOv11** object-detection model.
 
-> **Disclaimer** — this project is for educational purposes (a hands-on exercise in screen capture, OpenCV, and YOLO object detection). Automating Old School RuneScape violates Jagex's rules and can get your account banned. Use it at your own risk.
+> **Disclaimer**: this project is for educational purposes (a hands-on exercise in screen capture, OpenCV, and YOLO object detection). Automating Old School RuneScape violates Jagex's rules and can get your account banned. Use it at your own risk.
+
+## Background
+
+This repo is an experiment. It began as an **HSV colour-detection** bot (`osrs_bot.py`) that finds the RuneLite tile markers and the green/yellow ore-vein highlights purely by colour. That works, but it's brittle: every object needs hand-tuned HSV thresholds, the values are calibrated to one specific display, and detection drifts whenever highlight colours, zoom, or lighting change.
+
+**YOLOv11 was implemented as a test** (`yolo_bot.py`) to see whether a trained object detector could replace those hand-tuned colour rules with something more robust and portable. The YOLO backend runs the exact same workflow and falls back to the HSV path when the model is unsure, so the two approaches can be compared head-to-head on the same bot. Hence the repo name.
 
 ## The loop
 
 The bot runs the standard Motherlode Mine cycle, re-detecting everything from scratch on every frame so it tolerates the camera drifting:
 
-1. **Mine** — click green-highlighted ore veins until the inventory is full
-2. **Hopper** — deposit pay-dirt into the hopper
-3. **Wheel** — repair the broken water wheel when it's highlighted
-4. **Sack** — collect the cleaned ore from the sack
-5. **Bank** — bank the ore, walk back, and repeat
+1. **Mine**: click green-highlighted ore veins until the inventory is full
+2. **Hopper**: deposit pay-dirt into the hopper
+3. **Wheel**: repair the broken water wheel when it's highlighted
+4. **Sack**: collect the cleaned ore from the sack
+5. **Bank**: bank the ore, walk back, and repeat
 
 ## Detection backends
 
-|                      | `osrs_bot.py` (HSV)                 | `yolo_bot.py` (YOLOv11)              |
-| -------------------- | ----------------------------------- | ------------------------------------ |
-| Ore veins            | green / yellow HSV circles          | `node_full` / `node_empty`           |
-| Hopper · sack · bank | RuneLite tile-marker colours        | trained classes                      |
-| Broken wheel         | edge-template match (+ HSV fallback)| `broken_wheel` class                 |
-| Inventory state      | per-slot saturation sampling        | `inventory_empty/full/not_full`      |
+|                      | `osrs_bot.py` (HSV)                  | `yolo_bot.py` (YOLOv11)         |
+| -------------------- | ------------------------------------ | ------------------------------- |
+| Ore veins            | green / yellow HSV circles           | `node_full` / `node_empty`      |
+| Hopper / sack / bank | RuneLite tile-marker colours         | trained classes                 |
+| Broken wheel         | edge-template match (+ HSV fallback) | `broken_wheel` class            |
+| Inventory state      | per-slot saturation sampling         | `inventory_empty/full/not_full` |
 
-`yolo_bot.py` reuses all of `osrs_bot.py`'s config, workflow, and mouse control, swapping in YOLO only for detection — and **falls back to the HSV path** whenever the model detects nothing.
+`yolo_bot.py` reuses all of `osrs_bot.py`'s config, workflow, and mouse control, swapping in YOLO only for detection, and **falls back to the HSV path** whenever the model detects nothing.
 
 ## Requirements
 
@@ -77,8 +83,8 @@ The screen coordinates and colour ranges are tuned for one specific display and 
 
 - Inventory grid: `INVENTORY_TOPLEFT`, `INVENTORY_SLOT_W` / `INVENTORY_SLOT_H`
 - Game-window bound `GAME_MAX_Y`, and the hardcoded bank walk-back click in `main()`
-- HSV ranges for the RuneLite tile markers — re-sample with `color_picker.py`, then verify with `calibrate.py` / `test_yolo.py`
+- HSV ranges for the RuneLite tile markers; re-sample with `color_picker.py`, then verify with `calibrate.py` / `test_yolo.py`
 
 ## What's in the repo
 
-This is a **code-only** repository. The Python scripts, `data.yaml`, and reference images are tracked; the **trained model (`best.pt`), the datasets (`train/`, `valid/`, `test/`), and raw screen captures are not** — train or supply your own.
+This is a **code-only** repository. The Python scripts, `data.yaml`, and reference images are tracked; the **trained model (`best.pt`), the datasets (`train/`, `valid/`, `test/`), and raw screen captures are not**. Train or supply your own.
