@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env
+
+# ---------------------------------------------------------------------------
+# ML artifacts — code-only repo: model weights and datasets are NOT tracked
+# ---------------------------------------------------------------------------
+# Raw capture screenshots (~900M) — already exported into train/valid/test/
+training_data/
+
+# YOLO training output dir (metrics, sample batches, weight checkpoints)
+runs/
+
+# All model weights: best.pt (runtime), yolo11n/yolo26n (base, auto-downloaded
+# by ultralytics), last.pt (checkpoint). Distribute these out-of-band, not git.
+*.pt
+
+# Labeled datasets exported from Roboflow
+train/
+valid/
+test/
+
+# ---------------------------------------------------------------------------
+# Generated debug / calibration outputs (recreated by the dev tools)
+# ---------------------------------------------------------------------------
+calibration_output.png
+test_output.png
+debug_slots_annotated.png
+debug_slots_stats.txt
+
+# ---------------------------------------------------------------------------
+# OS / editor cruft
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

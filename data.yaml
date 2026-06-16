@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 13
+names: ['bank', 'bank_empty', 'bank_not_empty', 'broken_wheel', 'hopper', 'inventory_empty', 'inventory_full', 'inventory_not_full', 'node_empty', 'node_full', 'player', 'sack_empty', 'sack_full']
+
+roboflow:
+  workspace: andreis-workspace-fmf1z
+  project: my-first-project-7w4pl
+  version: 2
+  license: Private
+  url: https://app.roboflow.com/andreis-workspace-fmf1z/my-first-project-7w4pl/2
